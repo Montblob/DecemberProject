@@ -272,6 +272,8 @@ knn_accuracy <- mean(knn_pred == test_data$quality_class)
 dnn_accuracy <- mean(dnn_pred == test_data$quality_class)
 glm_accuracy <- mean(glm_pred == test_data$quality_class)
 nb_accuracy <- mean(nb_pred == test_data$quality_class)
+tree_accuracy <- mean(tree_pred == test_data$quality_class)
+rf_accuracy <- mean(rf_pred == test_data$quality_class)
 
 #Calculate baseline accuracy
 baseline <- max(prop.table(table(test_data$quality_class)))
@@ -282,12 +284,16 @@ accuracy_data <- data.frame(
     "KNN",
     "Deep Neural Network",
     "GLM",
-    "Naive Bayes"),
+    "Naive Bayes",
+    "Decision Tree",
+    "Random Forest"),
   Accuracy = c(
     knn_accuracy,
     dnn_accuracy,
     glm_accuracy,
-    nb_accuracy) * 100
+    nb_accuracy,
+    tree_accuracy,
+    rf_accuracy) * 100
 )
 
 #Plot model accuracies
