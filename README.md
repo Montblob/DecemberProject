@@ -1,2 +1,3 @@
-gmeeting 1
-meeting2
+Group Meeting 1: We met up and discussed the each bit of the project we need to do each, then together we cleaned and formatted he data aswell as completed the training and testing split so that when we went away to work we were both working off of the same thing to prevent any errors when combining them.
+Group Meeting two: We both came with our models and combined them together to ensure that the code ran correctly before refining and optimising our models.
+Group Meeting three: We now had all the code comoleted and we just worked together on our explanations ensureing each one was technically suffiecient aswell as discussing hat went well in our project and didnt.
