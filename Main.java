@@ -4,7 +4,11 @@ library(tidyverse)
 library(caret)
 library(deepnet)
 library(e1071)
+library(rpart.plot)
+library(randomForest)
+library(pROC)
 
+  
 #install.packages("recipes")#
 #install.packages("caret", dependencies = TRUE)#
 #install.packages("ModelMetrics")#
@@ -322,6 +326,138 @@ ggplot(accuracy_data, aes(x = Model, y = Accuracy, fill = Model)) +
   theme_minimal() +
   theme(legend.position = "none")
 
+  #Jacks code imported
+#############################
+# Logistic Regression Model #
+#############################
+
+logistic_model <- glm(
+  quality_class ~ .,
+  data = train_data,
+  family = binomial(link = "logit"))
+
+summary(logistic_model)
+
+# Predict probabilities on test data
+logistic_prob <- predict(
+  logistic_model,
+  newdata = test_data,
+  type = "response")
+
+# Convert probabilities into classifications
+logistic_pred <- ifelse(
+  logistic_prob >= 0.5,
+  "Higher",
+  "Lower")
+
+logistic_pred <- factor(
+  logistic_pred,
+  levels = c("Lower", "Higher"))
+
+
+# Confusion matrix
+confusionMatrix(
+  logistic_pred,
+  test_data$quality_class,
+  positive = "Higher")
+
+#################
+# Decision Tree #
+#################
+
+# Fit decision tree
+tree_model <- rpart(
+  quality_class ~ .,
+  data = train_data,
+  method = "class",
+  control = rpart.control(
+    cp = 0.001,
+    minsplit = 20,
+    maxdepth = 10))
+
+# Display model summary
+print(tree_model)
+
+# Plot decision tree
+rpart.plot(
+  tree_model,
+  type = 2,
+  extra = 104,
+  fallen.leaves = TRUE,
+  main = "Decision Tree for Wine Quality")
+
+# Predict probabilities
+tree_prob <- predict(
+  tree_model,
+  newdata = test_data,
+  type = "prob")[, "Higher"]
+
+# Convert probabilities into classifications
+tree_pred <- ifelse(
+  tree_prob >= 0.5,
+  "Higher",
+  "Lower")
+
+tree_pred <- factor(
+  tree_pred,
+  levels = c("Lower", "Higher"))
+
+# Confusion matrix
+confusionMatrix(
+  tree_pred,
+  test_data$quality_class,
+  positive = "Higher")
+
+#########################
+#    RANDOM FOREST      #
+#########################
+
+set.seed(189)
+
+# Fit random forest
+rf_model <- randomForest(
+  quality_class ~ .,
+  data = train_data,
+  ntree = 500,
+  mtry = floor(sqrt(ncol(train_data) - 1)),
+  importance = TRUE)
+
+print(rf_model)
+
+# Plot error rate
+plot(rf_model,
+  main = "Random Forest Error Rate")
+
+# Predict probabilities
+rf_prob <- predict(rf_model,
+  newdata = test_data,
+  type = "prob")
+[, "Higher"]
+
+rf_pred <- ifelse(
+  rf_prob >= 0.5,
+  "Higher",
+  "Lower")
+
+rf_pred <- factor(
+  rf_pred,
+  levels = c("Lower", "Higher"))
+
+# Confusion matrix
+confusionMatrix(
+  rf_pred,
+  test_data$quality_class,
+  positive = "Higher")
+
+# Variable importance
+importance(rf_model)
+
+# Plot variable importance
+varImpPlot(
+  rf_model,
+  main = "Random Forest Variable Importance")
+#end jacks code
+#####################################
 #EDA
 
 #Quality and numerical predictors
