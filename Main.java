@@ -267,71 +267,6 @@ confusionMatrix(
 
 #The below section is a comparison of the 4 models
 
-#Calculate accuraceys
-knn_accuracy <- mean(knn_pred == test_data$quality_class)
-dnn_accuracy <- mean(dnn_pred == test_data$quality_class)
-glm_accuracy <- mean(glm_pred == test_data$quality_class)
-nb_accuracy <- mean(nb_pred == test_data$quality_class)
-tree_accuracy <- mean(tree_pred == test_data$quality_class)
-rf_accuracy <- mean(rf_pred == test_data$quality_class)
-
-#Calculate baseline accuracy
-baseline <- max(prop.table(table(test_data$quality_class)))
-
-#DF creation
-accuracy_data <- data.frame(
-  Model = c(
-    "KNN",
-    "Deep Neural Network",
-    "GLM",
-    "Naive Bayes",
-    "Decision Tree",
-    "Random Forest"),
-  Accuracy = c(
-    knn_accuracy,
-    dnn_accuracy,
-    glm_accuracy,
-    nb_accuracy,
-    tree_accuracy,
-    rf_accuracy) * 100
-)
-
-#Plot model accuracies
-ggplot(accuracy_data, aes(x = Model, y = Accuracy, fill = Model)) +
-  geom_col(width = 0.6) +
-  
-  geom_text(
-    aes(label = paste0(round(Accuracy, 2), "%")),
-    vjust = -0.5,
-    size = 5) +
-  
-  geom_hline(
-    yintercept = baseline * 100,
-    colour = "red",
-    linetype = "dashed",
-    linewidth = 1) +
-  
-  scale_fill_manual(values = c(
-    "KNN" = "steelblue",
-    "Deep Neural Network" = "orange",
-    "GLM" = "darkgreen",
-    "Naive Bayes" = "purple")) +
-  
-  scale_y_continuous(
-    limits = c(0, 100),
-    breaks = seq(0, 100, 10)) +
-  
-  labs(
-    title = "Classification Model Accuracy Comparison",
-    subtitle = paste0(
-      "Red dashed line = Baseline accuracy (",
-      round(baseline * 100, 2), "%)"),
-    x = "Classification Model",
-    y = "Accuracy (%)") +
-  
-  theme_minimal() +
-  theme(legend.position = "none")
-
   #Jacks code imported
 #############################
 # Logistic Regression Model #
@@ -436,9 +371,8 @@ plot(rf_model,
 
 # Predict probabilities
 rf_prob <- predict(rf_model,
-  newdata = test_data,
-  type = "prob")
-[, "Higher"]
+                   newdata = test_data,
+                   type = "prob")[, "Higher"]
 
 rf_pred <- ifelse(
   rf_prob >= 0.5,
@@ -519,4 +453,71 @@ ggplot(
     y = "Predictor Value"
   ) +
   theme_minimal(base_size = 16) +
+  theme(legend.position = "none")
+
+#Calculate accuraceys
+knn_accuracy <- mean(knn_pred == test_data$quality_class)
+dnn_accuracy <- mean(dnn_pred == test_data$quality_class)
+glm_accuracy <- mean(glm_pred == test_data$quality_class)
+nb_accuracy <- mean(nb_pred == test_data$quality_class)
+tree_accuracy <- mean(tree_pred == test_data$quality_class)
+rf_accuracy <- mean(rf_pred == test_data$quality_class)
+
+#Calculate baseline accuracy
+baseline <- max(prop.table(table(test_data$quality_class)))
+
+#DF creation
+accuracy_data <- data.frame(
+  Model = c(
+    "KNN",
+    "Deep Neural Network",
+    "GLM",
+    "Naive Bayes",
+    "Decision Tree",
+    "Random Forest"),
+  Accuracy = c(
+    knn_accuracy,
+    dnn_accuracy,
+    glm_accuracy,
+    nb_accuracy,
+    tree_accuracy,
+    rf_accuracy) * 100
+)
+
+#Plot model accuracies
+ggplot(accuracy_data, aes(x = Model, y = Accuracy, fill = Model)) +
+  geom_col(width = 0.6) +
+  
+  geom_text(
+    aes(label = paste0(round(Accuracy, 2), "%")),
+    vjust = -0.5,
+    size = 5) +
+  
+  geom_hline(
+    yintercept = baseline * 100,
+    colour = "red",
+    linetype = "dashed",
+    linewidth = 1) +
+  
+  scale_fill_manual(values = c(
+    "KNN" = "steelblue",
+    "Deep Neural Network" = "orange",
+    "GLM" = "darkgreen",
+    "Naive Bayes" = "purple",
+    "Decision Tree" = "brown",
+    "Random Forest" = "turquoise")) +
+  
+  scale_y_continuous(
+    limits = c(0, 100),
+    breaks = seq(0, 100, 10)) +
+  
+  labs(
+    title = "Classification Model Accuracy Comparison",
+    subtitle = paste0(
+      "Red dashed line = Baseline accuracy (",
+      round(baseline * 100, 2), "%)"),
+    x = "Classification Model",
+    y = "Accuracy (%)") +
+  
+  theme_minimal() +
   theme(legend.position = "none")
