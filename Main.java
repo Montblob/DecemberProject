@@ -396,8 +396,50 @@ importance(rf_model)
 varImpPlot(
   rf_model,
   main = "Random Forest Variable Importance")
-#end jacks code
-#####################################
+
+  
+#############################
+# Support Vector Machine    #
+#############################
+
+set.seed(189)
+
+# Train the SVM model
+svm_model <- svm(
+  quality_class ~ .,
+  data = train_data,
+  kernel = "radial",
+  cost = 1,
+  gamma = 0.1,
+  probability = TRUE,
+  scale = TRUE)
+
+# Display model summary
+print(svm_model)
+
+# Predict classifications
+svm_pred <- predict(
+  svm_model,
+  newdata = test_data,
+  probability = TRUE)
+
+# Extract predicted probabilities
+svm_prob <- attr(
+  svm_pred,
+  "probabilities"
+)[, "Higher"]
+
+# Convert predictions into factors
+svm_pred <- factor(
+  svm_pred,
+  levels = c("Lower", "Higher"))
+
+# Evaluate the model
+confusionMatrix(
+  svm_pred,
+  test_data$quality_class,
+  positive = "Higher")
+  
 #EDA
 
 #Quality and numerical predictors
@@ -462,7 +504,8 @@ glm_accuracy <- mean(glm_pred == test_data$quality_class)
 nb_accuracy <- mean(nb_pred == test_data$quality_class)
 tree_accuracy <- mean(tree_pred == test_data$quality_class)
 rf_accuracy <- mean(rf_pred == test_data$quality_class)
-
+svm_accuracy <- mean(svm_pred == test_data$quality_class)
+  
 #Calculate baseline accuracy
 baseline <- max(prop.table(table(test_data$quality_class)))
 
@@ -474,6 +517,7 @@ accuracy_data <- data.frame(
     "GLM",
     "Naive Bayes",
     "Decision Tree",
+    "Support Vector Machine",
     "Random Forest"),
   Accuracy = c(
     knn_accuracy,
@@ -481,8 +525,8 @@ accuracy_data <- data.frame(
     glm_accuracy,
     nb_accuracy,
     tree_accuracy,
-    rf_accuracy) * 100
-)
+    rf_accuracy,
+    svm_accuracy) * 100)
 
 #Plot model accuracies
 ggplot(accuracy_data, aes(x = Model, y = Accuracy, fill = Model)) +
@@ -505,7 +549,8 @@ ggplot(accuracy_data, aes(x = Model, y = Accuracy, fill = Model)) +
     "GLM" = "darkgreen",
     "Naive Bayes" = "purple",
     "Decision Tree" = "brown",
-    "Random Forest" = "turquoise")) +
+    "Random Forest" = "turquoise",
+    "Support Vector Machine" = "darkred")) +
   
   scale_y_continuous(
     limits = c(0, 100),
